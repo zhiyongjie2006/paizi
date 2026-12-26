@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>按大小排序 · 剪贴练习（可打印 A4）</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#E7EDF1;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC","Segoe UI",system-ui,sans-serif;color:#2F4858;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.toolbar{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 18px;background:#22303C;color:#E9F1F5;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.toolbar .grow{flex:1;min-width:260px;line-height:1.5;opacity:.9}
+.toolbar button{font:inherit;font-size:13px;border:1px solid transparent;background:transparent;color:#E9F1F5;padding:6px 12px;border-radius:6px;cursor:pointer}
+.toolbar .langs{display:flex;gap:6px;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:3px}
+.toolbar .langs button.on{background:#E9F1F5;color:#22303C;font-weight:600}
+.toolbar .printbtn{background:#F2A65A;color:#3A2510;font-weight:600;padding:7px 16px;border-radius:8px}
+.sheet{width:210mm;height:296.5mm;padding:15mm 15mm 11mm;background:#fff;display:flex;flex-direction:column;position:relative;overflow:hidden;margin:0 auto 18px;box-shadow:0 8px 28px rgba(20,40,60,.14)}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  .sheet{margin:0;box-shadow:none;break-after:page}
+  .sheet:last-child{break-after:auto}
+  .no-print{display:none!important}
+}
+@media screen and (max-width:900px){.sheet{transform-origin:top center;transform:scale(.46);height:136mm;margin-bottom:-130px}}
+
+/* ---------- cover ---------- */
+.cover{gap:5.5mm}
+.kicker{font-size:8.5pt;letter-spacing:.28em;color:#93A8B5;text-transform:uppercase}
+.cover h1{font-size:33pt;line-height:1.12;margin:0;letter-spacing:.02em}
+.cover .lead{font-size:11.5pt;line-height:1.75;color:#4C6573;margin:0;max-width:150mm}
+.chips{display:flex;gap:3mm;flex-wrap:wrap;margin-top:1mm}
+.chip{border:1px solid #CFDDE5;border-radius:999px;padding:1.5mm 4mm;font-size:9pt;color:#4A6675}
+.ladder{display:flex;align-items:flex-end;justify-content:center;gap:3mm;padding:5mm 6mm 4mm;background:#F4F8FA;border:1px solid #E3ECF1;border-radius:3mm}
+.lad{display:flex;flex-direction:column;align-items:center;gap:1.5mm}
+.lad span{font-size:8.5pt;color:#7C909E;line-height:1}
+.lad .sp{height:8.5pt}
+.arw{font-size:15pt;color:#AFC3CE;line-height:1;padding-bottom:13mm}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+.block{padding:0}
+.block h2,.levels h2{font-size:10pt;margin:0 0 2mm;letter-spacing:.14em;color:#2F4858;padding-bottom:1.6mm;border-bottom:1.4px solid #DCE6EC}
+.block p{font-size:9.8pt;line-height:1.8;color:#4C6573;margin:0}
+.steps{margin:0;padding-left:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding-left:8mm;font-size:9.8pt;line-height:1.65;color:#4C6573;margin-bottom:2.2mm}
+.steps li::before{content:counter(s);position:absolute;left:0;top:.2mm;width:5.2mm;height:5.2mm;border-radius:50%;background:#2F4858;color:#fff;font-size:7.5pt;display:flex;align-items:center;justify-content:center}
+.tip{background:#FDF6EC;border-left:3px solid #F2A65A;border-radius:0 2mm 2mm 0;padding:4mm 5mm}
+.tip h3{margin:0 0 1.6mm;font-size:9.5pt;letter-spacing:.1em;color:#A96A26}
+.tip p{margin:0;font-size:9.3pt;line-height:1.72;color:#6B5B47}
+.level{display:grid;grid-template-columns:42mm 1fr 34mm;align-items:center;gap:4mm;padding:1.8mm 0;border-bottom:1px dashed #E4EDF2}
+.level:last-child{border-bottom:0}
+.lvname{font-size:9.5pt;font-weight:600}
+.lvdesc{font-size:9pt;color:#7B909E}
+.bar{height:4px;border-radius:2px;background:#E4EDF2;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:2px;background:#8FB8CE}
+.foot{margin-top:auto;padding-top:3mm;border-top:1px solid #E4EDF2;display:flex;justify-content:space-between;font-size:8pt;color:#9BAEB9;letter-spacing:.06em}
+
+/* ---------- practice ---------- */
+.phead{display:flex;align-items:flex-end;justify-content:space-between;gap:6mm;padding-bottom:2.6mm;border-bottom:1.6px solid #2F4858}
+.phead h2{margin:0;font-size:17pt;letter-spacing:.02em}
+.pbadge{font-size:8.5pt;color:#8FA3B0;letter-spacing:.16em}
+.hint{font-size:9.8pt;color:#56707F;line-height:1.6;margin:3mm 0 0}
+.stepline{display:flex;align-items:center;gap:2.5mm;margin:5mm 0 2.2mm}
+.stepno{width:5.4mm;height:5.4mm;border-radius:50%;background:#2F4858;color:#fff;font-size:7.5pt;display:flex;align-items:center;justify-content:center}
+.stepline span.t{font-size:9.4pt;letter-spacing:.1em;color:#3A5566}
+.cutgrid{display:grid;grid-template-columns:repeat(3,56mm);grid-auto-rows:60mm;gap:5mm 6mm;justify-content:center}
+.tile{border:1.2px dashed #BAC7D1;border-radius:2mm;display:flex;align-items:center;justify-content:center;position:relative}
+.tile::after{content:"✂";position:absolute;top:1mm;left:1.6mm;font-size:7.5pt;color:#C7D3DB}
+.ruler{display:flex;align-items:center;gap:3mm;margin:4mm 0 2.4mm}
+.ruler b{font-size:9pt;color:#8FA3B0;font-weight:600;letter-spacing:.06em}
+.ruler i{flex:1;height:0;border-top:1.3px solid #D3DEE6;position:relative}
+.ruler i::after{content:"";position:absolute;right:-1px;top:-3.2px;border-left:6px solid #D3DEE6;border-top:3px solid transparent;border-bottom:3px solid transparent}
+.slots{display:grid;grid-template-columns:repeat(6,27mm);gap:3.6mm;justify-content:center}
+.slot{height:52mm;border:1px solid #D6E1E8;border-radius:2mm;background:#FBFDFE;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:1.6mm}
+.slotno{position:absolute;top:1.1mm;left:0;right:0;text-align:center;font-size:8pt;color:#A3B6C2}
+.mini{font-size:8.5pt;color:#93A8B5;line-height:1.6;margin:2.4mm 0 0;text-align:center}
+.check{margin-top:auto;display:flex;align-items:center;gap:7mm;padding:3.4mm 4.5mm;background:#F4F8FA;border:1px solid #E3ECF1;border-radius:2.5mm;font-size:8.8pt;color:#5A7382}
+.check b{font-size:8.8pt;color:#3A5566;letter-spacing:.08em;white-space:nowrap}
+.cb{display:inline-block;width:3.2mm;height:3.2mm;border:1.1px solid #A9BCC8;border-radius:.6mm;margin-right:1.6mm;vertical-align:-.3mm}
+
+/* ---------- answer ---------- */
+.ansblock{padding:6mm 0;border-bottom:1px dashed #E1EAF0}
+.ansblock:last-of-type{border-bottom:0}
+.anshead{display:flex;align-items:baseline;justify-content:space-between;gap:4mm;margin-bottom:3mm}
+.anshead h3{margin:0;font-size:10.5pt;letter-spacing:.06em}
+.anshead span{font-size:8.5pt;color:#93A8B5}
+.anseq{display:flex;align-items:flex-end;gap:5mm;padding:0 2mm}
+.anseq figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:1.8mm}
+.anseq figcaption{display:flex;flex-direction:column;align-items:center;gap:.4mm;line-height:1.2}
+.idx{font-size:8pt;font-weight:600;color:#4C6573}
+.mmv{font-size:7.2pt;color:#A3B6C2}
+.teach{margin-top:10mm;background:#F4F8FA;border:1px solid #E3ECF1;border-radius:2.5mm;padding:4.5mm 5mm}
+.teach h3{margin:0 0 1.8mm;font-size:9.5pt;letter-spacing:.1em;color:#3A5566}
+.teach p{margin:0;font-size:9.2pt;line-height:1.75;color:#5A7382}
+</style>
+</head>
+<body>
+<div class="toolbar no-print">
+  <div class="grow">打印 / 存 PDF：按 Ctrl + P → 纸张 A4 → 缩放“实际大小” → 勾选“背景图形”</div>
+  <div class="langs"><button data-lang="zh" class="on">中文</button><button data-lang="id">Bahasa</button></div>
+  <button class="printbtn" onclick="window.print()">打印 / 存为 PDF</button>
+</div>
+
+<section class="sheet cover">
+  <div class="kicker" data-i18n="kicker">可打印练习页 · PRINTABLE WORKSHEET</div>
+  <h1 data-i18n="title">按大小排序</h1>
+  <p class="lead" data-i18n="lead">剪下 6 个图形，比一比，把它们从小到大排成一排，再贴进编号框里。</p>
+  <div class="chips">
+    <span class="chip" data-i18n="chip1">适合 3–6 岁</span>
+    <span class="chip" data-i18n="chip2">A4 · 3 组练习</span>
+    <span class="chip" data-i18n="chip3">含参考答案</span>
+  </div>
+  <div class="ladder">
+    <div class="lad"><svg class="shape" width="11mm" height="11mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><circle cx="50" cy="50" r="45.5" fill="#F2A65A" stroke="#B9762F" stroke-width="3.4"/></svg><span data-i18n="ladder_s">小</span></div>
+    <div class="arw">→</div>
+    <div class="lad"><svg class="shape" width="18mm" height="18mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><circle cx="50" cy="50" r="45.5" fill="#F2A65A" stroke="#B9762F" stroke-width="3.4"/></svg><span class="sp"></span></div>
+    <div class="arw">→</div>
+    <div class="lad"><svg class="shape" width="27mm" height="27mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><circle cx="50" cy="50" r="45.5" fill="#F2A65A" stroke="#B9762F" stroke-width="3.4"/></svg><span data-i18n="ladder_b">大</span></div>
+  </div>
+  <div class="cols">
+    <div class="block"><h2 data-i18n="goal_h">学习目标</h2><p data-i18n="goal_p">通过剪、比、贴三个动作，练习视觉大小辨别与顺序排列，同时锻炼手部精细动作与专注力。</p></div>
+    <div class="block"><h2 data-i18n="mat_h">所需材料</h2><p data-i18n="mat_p">A4 打印稿、儿童安全剪刀、胶棒。彩色或黑白打印均可，图形均有描边，黑白也清晰可辨。</p></div>
+  </div>
+  <div class="block"><h2 data-i18n="steps_h">使用步骤</h2>
+    <ol class="steps">
+      <li data-i18n="s1">按 100% 比例、A4 纸打印（不要选“适应页面”）。</li>
+      <li data-i18n="s2">沿虚线剪下 6 个图形，先打乱混在一起。</li>
+      <li data-i18n="s3">把图形靠边对齐，比一比谁大谁小，排成一排。</li>
+      <li data-i18n="s4">按从小到大贴进下方编号框：1 号最小，6 号最大。</li>
+      <li data-i18n="s5">翻到答案页对照检查，再换下一组。</li>
+    </ol>
+  </div>
+  <div class="tip"><h3 data-i18n="print_h">打印提示</h3><p data-i18n="print_p">纸张选 A4、缩放选“实际大小”，并勾选“打印背景图形/颜色”，否则色块会变成白底。</p></div>
+  <div class="levels">
+    <h2 data-i18n="levels_h">难度递进</h2>
+    <div class="level"><span class="lvname" data-i18n="lv1">练习一 · 圆形</span><span class="lvdesc" data-i18n="lv1d">尺寸差异明显，适合入门</span><span class="bar"><i style="width:30%"></i></span></div>
+    <div class="level"><span class="lvname" data-i18n="lv2">练习二 · 三角形</span><span class="lvdesc" data-i18n="lv2d">差异中等，需要仔细比较</span><span class="bar"><i style="width:62%"></i></span></div>
+    <div class="level"><span class="lvname" data-i18n="lv3">练习三 · 星星</span><span class="lvdesc" data-i18n="lv3d">差异细微，适合进阶</span><span class="bar"><i style="width:92%"></i></span></div>
+  </div>
+  <footer class="foot"><span data-i18n="foot_l">按大小排序 · 剪贴练习</span><span>1 / 5</span></footer>
+</section>
+
+<section class="sheet">
+  <div class="phead">
+    <h2 data-i18n="p1_title">练习一 · 圆形</h2>
+    <div class="pbadge">1 / 3</div>
+  </div>
+  <p class="hint" data-i18n="hint1">剪下 6 个圆，按从小到大贴进下面的框里。</p>
+  <div class="stepline"><span class="stepno">1</span><span class="t" data-i18n="cut">剪下</span></div>
+  <div class="cutgrid"><div class="tile"><svg class="shape" width="24mm" height="24mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><circle cx="50" cy="50" r="45.5" fill="#F2A65A" stroke="#B9762F" stroke-width="3.4"/></svg></div><div class="tile"><svg class="shape" width="8.5mm" height="8.5mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><circle cx="50" cy="50" r="45.5" fill="#F2A65A" stroke="#B9762F" stroke-width="3.4"/></svg></div><div class="tile"><svg class="shape" width="45mm" height="45mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><circle cx="50" cy="50" r="45.5" fill="#F2A65A" stroke="#B9762F" stroke-width="3.4"/></svg></div><div class="tile"><svg class="shape" width="12mm" height="12mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><circle cx="50" cy="50" r="45.5" fill="#F2A65A" stroke="#B9762F" stroke-width="3.4"/></svg></div><div class="tile"><svg class="shape" width="33mm" height="33mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><circle cx="50" cy="50" r="45.5" fill="#F2A65A" stroke="#B9762F" stroke-width="3.4"/></svg></div><div class="tile"><svg class="shape" width="17mm" height="17mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><circle cx="50" cy="50" r="45.5" fill="#F2A65A" stroke="#B9762F" stroke-width="3.4"/></svg></div></div>
+  <div class="ruler"><b data-i18n="small">小</b><i></i><b data-i18n="big">大</b></div>
+  <div class="stepline"><span class="stepno">2</span><span class="t" data-i18n="paste">按从小到大排列并粘贴</span></div>
+  <div class="slots"><div class="slot"><span class="slotno">1</span></div><div class="slot"><span class="slotno">2</span></div><div class="slot"><span class="slotno">3</span></div><div class="slot"><span class="slotno">4</span></div><div class="slot"><span class="slotno">5</span></div><div class="slot"><span class="slotno">6</span></div></div>
+  <p class="mini" data-i18n="paste_tip">贴错不好撕：先用胶带轻轻固定一端，确认顺序无误后再粘牢。</p>
+  <div class="check"><b data-i18n="check_h">贴好后自己检查</b>
+    <span><i class="cb"></i><span data-i18n="c1">剪得整齐，没有毛边</span></span>
+    <span><i class="cb"></i><span data-i18n="c2">六个图形是从小到大</span></span>
+    <span><i class="cb"></i><span data-i18n="c3">都贴在正确的编号框里</span></span>
+  </div>
+  <footer class="foot"><span data-i18n="foot_l">按大小排序 · 剪贴练习</span><span>2 / 5</span></footer>
+</section>
+
+<section class="sheet">
+  <div class="phead">
+    <h2 data-i18n="p2_title">练习二 · 三角形</h2>
+    <div class="pbadge">2 / 3</div>
+  </div>
+  <p class="hint" data-i18n="hint2">剪下 6 个三角形，按从小到大贴进下面的框里。</p>
+  <div class="stepline"><span class="stepno">1</span><span class="t" data-i18n="cut">剪下</span></div>
+  <div class="cutgrid"><div class="tile"><svg class="shape" width="29mm" height="29mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><polygon points="50,6 93,92 7,92" fill="#6FA8DC" stroke="#3D6B95" stroke-width="3.4" stroke-linejoin="round"/></svg></div><div class="tile"><svg class="shape" width="11mm" height="11mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><polygon points="50,6 93,92 7,92" fill="#6FA8DC" stroke="#3D6B95" stroke-width="3.4" stroke-linejoin="round"/></svg></div><div class="tile"><svg class="shape" width="23mm" height="23mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><polygon points="50,6 93,92 7,92" fill="#6FA8DC" stroke="#3D6B95" stroke-width="3.4" stroke-linejoin="round"/></svg></div><div class="tile"><svg class="shape" width="37mm" height="37mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><polygon points="50,6 93,92 7,92" fill="#6FA8DC" stroke="#3D6B95" stroke-width="3.4" stroke-linejoin="round"/></svg></div><div class="tile"><svg class="shape" width="14mm" height="14mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><polygon points="50,6 93,92 7,92" fill="#6FA8DC" stroke="#3D6B95" stroke-width="3.4" stroke-linejoin="round"/></svg></div><div class="tile"><svg class="shape" width="18mm" height="18mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><polygon points="50,6 93,92 7,92" fill="#6FA8DC" stroke="#3D6B95" stroke-width="3.4" stroke-linejoin="round"/></svg></div></div>
+  <div class="ruler"><b data-i18n="small">小</b><i></i><b data-i18n="big">大</b></div>
+  <div class="stepline"><span class="stepno">2</span><span class="t" data-i18n="paste">按从小到大排列并粘贴</span></div>
+  <div class="slots"><div class="slot"><span class="slotno">1</span></div><div class="slot"><span class="slotno">2</span></div><div class="slot"><span class="slotno">3</span></div><div class="slot"><span class="slotno">4</span></div><div class="slot"><span class="slotno">5</span></div><div class="slot"><span class="slotno">6</span></div></div>
+  <p class="mini" data-i18n="paste_tip">贴错不好撕：先用胶带轻轻固定一端，确认顺序无误后再粘牢。</p>
+  <div class="check"><b data-i18n="check_h">贴好后自己检查</b>
+    <span><i class="cb"></i><span data-i18n="c1">剪得整齐，没有毛边</span></span>
+    <span><i class="cb"></i><span data-i18n="c2">六个图形是从小到大</span></span>
+    <span><i class="cb"></i><span data-i18n="c3">都贴在正确的编号框里</span></span>
+  </div>
+  <footer class="foot"><span data-i18n="foot_l">按大小排序 · 剪贴练习</span><span>3 / 5</span></footer>
+</section>
+
+<section class="sheet">
+  <div class="phead">
+    <h2 data-i18n="p3_title">练习三 · 星星</h2>
+    <div class="pbadge">3 / 3</div>
+  </div>
+  <p class="hint" data-i18n="hint3">剪下 6 个星星，按从小到大贴进下面的框里。</p>
+  <div class="stepline"><span class="stepno">1</span><span class="t" data-i18n="cut">剪下</span></div>
+  <div class="cutgrid"><div class="tile"><svg class="shape" width="18.8mm" height="18.8mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><polygon points="50.00,6.00 61.17,37.63 94.70,38.48 68.07,58.87 77.63,91.02 50.00,72.00 22.37,91.02 31.93,58.87 5.30,38.48 38.83,37.63" fill="#F4C542" stroke="#B8931A" stroke-width="3.4" stroke-linejoin="round"/></svg></div><div class="tile"><svg class="shape" width="13mm" height="13mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><polygon points="50.00,6.00 61.17,37.63 94.70,38.48 68.07,58.87 77.63,91.02 50.00,72.00 22.37,91.02 31.93,58.87 5.30,38.48 38.83,37.63" fill="#F4C542" stroke="#B8931A" stroke-width="3.4" stroke-linejoin="round"/></svg></div><div class="tile"><svg class="shape" width="24mm" height="24mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><polygon points="50.00,6.00 61.17,37.63 94.70,38.48 68.07,58.87 77.63,91.02 50.00,72.00 22.37,91.02 31.93,58.87 5.30,38.48 38.83,37.63" fill="#F4C542" stroke="#B8931A" stroke-width="3.4" stroke-linejoin="round"/></svg></div><div class="tile"><svg class="shape" width="16.6mm" height="16.6mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><polygon points="50.00,6.00 61.17,37.63 94.70,38.48 68.07,58.87 77.63,91.02 50.00,72.00 22.37,91.02 31.93,58.87 5.30,38.48 38.83,37.63" fill="#F4C542" stroke="#B8931A" stroke-width="3.4" stroke-linejoin="round"/></svg></div><div class="tile"><svg class="shape" width="21.2mm" height="21.2mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><polygon points="50.00,6.00 61.17,37.63 94.70,38.48 68.07,58.87 77.63,91.02 50.00,72.00 22.37,91.02 31.93,58.87 5.30,38.48 38.83,37.63" fill="#F4C542" stroke="#B8931A" stroke-width="3.4" stroke-linejoin="round"/></svg></div><div class="tile"><svg class="shape" width="14.7mm" height="14.7mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><polygon points="50.00,6.00 61.17,37.63 94.70,38.48 68.07,58.87 77.63,91.02 50.00,72.00 22.37,91.02 31.93,58.87 5.30,38.48 38.83,37.63" fill="#F4C542" stroke="#B8931A" stroke-width="3.4" stroke-linejoin="round"/></svg></div></div>
+  <div class="ruler"><b data-i18n="small">小</b><i></i><b data-i18n="big">大</b></div>
+  <div class="stepline"><span class="stepno">2</span><span class="t" data-i18n="paste">按从小到大排列并粘贴</span></div>
+  <div class="slots"><div class="slot"><span class="slotno">1</span></div><div class="slot"><span class="slotno">2</span></div><div class="slot"><span class="slotno">3</span></div><div class="slot"><span class="slotno">4</span></div><div class="slot"><span class="slotno">5</span></div><div class="slot"><span class="slotno">6</span></div></div>
+  <p class="mini" data-i18n="paste_tip">贴错不好撕：先用胶带轻轻固定一端，确认顺序无误后再粘牢。</p>
+  <div class="check"><b data-i18n="check_h">贴好后自己检查</b>
+    <span><i class="cb"></i><span data-i18n="c1">剪得整齐，没有毛边</span></span>
+    <span><i class="cb"></i><span data-i18n="c2">六个图形是从小到大</span></span>
+    <span><i class="cb"></i><span data-i18n="c3">都贴在正确的编号框里</span></span>
+  </div>
+  <footer class="foot"><span data-i18n="foot_l">按大小排序 · 剪贴练习</span><span>4 / 5</span></footer>
+</section>
+
+<section class="sheet">
+  <div class="phead">
+    <h2 data-i18n="ans_title">参考答案</h2>
+    <div class="pbadge">5 / 5</div>
+  </div>
+  <p class="hint" data-i18n="ans_lead">每组从 1 号到 6 号尺寸依次递增；图形下方标注实际宽度，便于教师核对。</p>
+  
+  <div class="ansblock">
+    <div class="anshead"><h3 data-i18n="ans1">练习一 · 圆形</h3><span>8.5 – 45 mm</span></div>
+    <div class="anseq"><figure><svg class="shape" width="7.7mm" height="7.7mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><circle cx="50" cy="50" r="45.5" fill="#F2A65A" stroke="#B9762F" stroke-width="3.4"/></svg><figcaption><span class="idx">1</span><span class="mmv">8.5</span></figcaption></figure><figure><svg class="shape" width="10.8mm" height="10.8mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><circle cx="50" cy="50" r="45.5" fill="#F2A65A" stroke="#B9762F" stroke-width="3.4"/></svg><figcaption><span class="idx">2</span><span class="mmv">12</span></figcaption></figure><figure><svg class="shape" width="15.3mm" height="15.3mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><circle cx="50" cy="50" r="45.5" fill="#F2A65A" stroke="#B9762F" stroke-width="3.4"/></svg><figcaption><span class="idx">3</span><span class="mmv">17</span></figcaption></figure><figure><svg class="shape" width="21.6mm" height="21.6mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><circle cx="50" cy="50" r="45.5" fill="#F2A65A" stroke="#B9762F" stroke-width="3.4"/></svg><figcaption><span class="idx">4</span><span class="mmv">24</span></figcaption></figure><figure><svg class="shape" width="29.7mm" height="29.7mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><circle cx="50" cy="50" r="45.5" fill="#F2A65A" stroke="#B9762F" stroke-width="3.4"/></svg><figcaption><span class="idx">5</span><span class="mmv">33</span></figcaption></figure><figure><svg class="shape" width="40.5mm" height="40.5mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><circle cx="50" cy="50" r="45.5" fill="#F2A65A" stroke="#B9762F" stroke-width="3.4"/></svg><figcaption><span class="idx">6</span><span class="mmv">45</span></figcaption></figure></div>
+  </div>
+  <div class="ansblock">
+    <div class="anshead"><h3 data-i18n="ans2">练习二 · 三角形</h3><span>11 – 37 mm</span></div>
+    <div class="anseq"><figure><svg class="shape" width="9.9mm" height="9.9mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><polygon points="50,6 93,92 7,92" fill="#6FA8DC" stroke="#3D6B95" stroke-width="3.4" stroke-linejoin="round"/></svg><figcaption><span class="idx">1</span><span class="mmv">11</span></figcaption></figure><figure><svg class="shape" width="12.6mm" height="12.6mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><polygon points="50,6 93,92 7,92" fill="#6FA8DC" stroke="#3D6B95" stroke-width="3.4" stroke-linejoin="round"/></svg><figcaption><span class="idx">2</span><span class="mmv">14</span></figcaption></figure><figure><svg class="shape" width="16.2mm" height="16.2mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><polygon points="50,6 93,92 7,92" fill="#6FA8DC" stroke="#3D6B95" stroke-width="3.4" stroke-linejoin="round"/></svg><figcaption><span class="idx">3</span><span class="mmv">18</span></figcaption></figure><figure><svg class="shape" width="20.7mm" height="20.7mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><polygon points="50,6 93,92 7,92" fill="#6FA8DC" stroke="#3D6B95" stroke-width="3.4" stroke-linejoin="round"/></svg><figcaption><span class="idx">4</span><span class="mmv">23</span></figcaption></figure><figure><svg class="shape" width="26.1mm" height="26.1mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><polygon points="50,6 93,92 7,92" fill="#6FA8DC" stroke="#3D6B95" stroke-width="3.4" stroke-linejoin="round"/></svg><figcaption><span class="idx">5</span><span class="mmv">29</span></figcaption></figure><figure><svg class="shape" width="33.3mm" height="33.3mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><polygon points="50,6 93,92 7,92" fill="#6FA8DC" stroke="#3D6B95" stroke-width="3.4" stroke-linejoin="round"/></svg><figcaption><span class="idx">6</span><span class="mmv">37</span></figcaption></figure></div>
+  </div>
+  <div class="ansblock">
+    <div class="anshead"><h3 data-i18n="ans3">练习三 · 星星</h3><span>13 – 24 mm</span></div>
+    <div class="anseq"><figure><svg class="shape" width="11.7mm" height="11.7mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><polygon points="50.00,6.00 61.17,37.63 94.70,38.48 68.07,58.87 77.63,91.02 50.00,72.00 22.37,91.02 31.93,58.87 5.30,38.48 38.83,37.63" fill="#F4C542" stroke="#B8931A" stroke-width="3.4" stroke-linejoin="round"/></svg><figcaption><span class="idx">1</span><span class="mmv">13</span></figcaption></figure><figure><svg class="shape" width="13.2mm" height="13.2mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><polygon points="50.00,6.00 61.17,37.63 94.70,38.48 68.07,58.87 77.63,91.02 50.00,72.00 22.37,91.02 31.93,58.87 5.30,38.48 38.83,37.63" fill="#F4C542" stroke="#B8931A" stroke-width="3.4" stroke-linejoin="round"/></svg><figcaption><span class="idx">2</span><span class="mmv">14.7</span></figcaption></figure><figure><svg class="shape" width="14.9mm" height="14.9mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><polygon points="50.00,6.00 61.17,37.63 94.70,38.48 68.07,58.87 77.63,91.02 50.00,72.00 22.37,91.02 31.93,58.87 5.30,38.48 38.83,37.63" fill="#F4C542" stroke="#B8931A" stroke-width="3.4" stroke-linejoin="round"/></svg><figcaption><span class="idx">3</span><span class="mmv">16.6</span></figcaption></figure><figure><svg class="shape" width="16.9mm" height="16.9mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><polygon points="50.00,6.00 61.17,37.63 94.70,38.48 68.07,58.87 77.63,91.02 50.00,72.00 22.37,91.02 31.93,58.87 5.30,38.48 38.83,37.63" fill="#F4C542" stroke="#B8931A" stroke-width="3.4" stroke-linejoin="round"/></svg><figcaption><span class="idx">4</span><span class="mmv">18.8</span></figcaption></figure><figure><svg class="shape" width="19.1mm" height="19.1mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><polygon points="50.00,6.00 61.17,37.63 94.70,38.48 68.07,58.87 77.63,91.02 50.00,72.00 22.37,91.02 31.93,58.87 5.30,38.48 38.83,37.63" fill="#F4C542" stroke="#B8931A" stroke-width="3.4" stroke-linejoin="round"/></svg><figcaption><span class="idx">5</span><span class="mmv">21.2</span></figcaption></figure><figure><svg class="shape" width="21.6mm" height="21.6mm" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><polygon points="50.00,6.00 61.17,37.63 94.70,38.48 68.07,58.87 77.63,91.02 50.00,72.00 22.37,91.02 31.93,58.87 5.30,38.48 38.83,37.63" fill="#F4C542" stroke="#B8931A" stroke-width="3.4" stroke-linejoin="round"/></svg><figcaption><span class="idx">6</span><span class="mmv">24</span></figcaption></figure></div>
+  </div>
+  <div class="teach"><h3 data-i18n="teach_h">给老师 / 家长的话</h3><p data-i18n="teach_p">如果孩子卡住，先只给 3 个图形，把图形靠同一条边对齐再比较；也可以让孩子把小图形叠在大图形上比。答错时不必急着纠正，让他自己发现顺序问题更有价值。</p></div>
+  <footer class="foot"><span data-i18n="foot_l">按大小排序 · 剪贴练习</span><span>5 / 5</span></footer>
+</section>
+<script>
+var D = {
+    "kicker": ["可打印练习页 · PRINTABLE WORKSHEET","LEMBAR KERJA SIAP CETAK"],
+    "title": ["按大小排序","Urutkan Berdasarkan Ukuran"],
+    "lead": ["剪下 6 个图形，比一比，把它们从小到大排成一排，再贴进编号框里。","Potong 6 bentuk, bandingkan, lalu susun dari kecil ke besar dan tempel pada kotak bernomor."],
+    "chip1": ["适合 3–6 岁","Usia 3–6 tahun"],
+    "chip2": ["A4 · 3 组练习","A4 · 3 latihan"],
+    "chip3": ["含参考答案","Dengan kunci jawaban"],
+    "ladder_s": ["小","kecil"],
+    "ladder_b": ["大","besar"],
+    "goal_h": ["学习目标","Tujuan"],
+    "goal_p": ["通过剪、比、贴三个动作，练习视觉大小辨别与顺序排列，同时锻炼手部精细动作与专注力。","Melatih kemampuan membedakan ukuran dan mengurutkan melalui kegiatan memotong, membandingkan, dan menempel, sekaligus melatih motorik halus."],
+    "mat_h": ["所需材料","Alat dan bahan"],
+    "mat_p": ["A4 打印稿、儿童安全剪刀、胶棒。彩色或黑白打印均可，图形均有描边，黑白也清晰可辨。","Cetakan A4, gunting anak yang aman, lem. Bisa berwarna atau hitam-putih karena semua bentuk memiliki garis tepi."],
+    "steps_h": ["使用步骤","Langkah"],
+    "s1": ["按 100% 比例、A4 纸打印（不要选“适应页面”）。","Cetak pada kertas A4 skala 100% (jangan pilih fit to page)."],
+    "s2": ["沿虚线剪下 6 个图形，先打乱混在一起。","Potong 6 bentuk mengikuti garis putus-putus, lalu acak."],
+    "s3": ["把图形靠边对齐，比一比谁大谁小，排成一排。","Sejajarkan sisi bentuk, bandingkan, lalu susun berderet."],
+    "s4": ["按从小到大贴进下方编号框：1 号最小，6 号最大。","Tempel dari kecil ke besar pada kotak bernomor: 1 paling kecil, 6 paling besar."],
+    "s5": ["翻到答案页对照检查，再换下一组。","Cocokkan dengan halaman kunci jawaban, lalu lanjut latihan berikutnya."],
+    "print_h": ["打印提示","Tips cetak"],
+    "print_p": ["纸张选 A4、缩放选“实际大小”，并勾选“打印背景图形/颜色”，否则色块会变成白底。","Pilih ukuran A4 dan skala actual size, aktifkan opsi cetak warna/latar belakang agar bidang warna ikut tercetak."],
+    "levels_h": ["难度递进","Tingkat kesulitan"],
+    "lv1": ["练习一 · 圆形","Latihan 1 · Lingkaran"],
+    "lv1d": ["尺寸差异明显，适合入门","Perbedaan ukuran jelas, untuk pemula"],
+    "lv2": ["练习二 · 三角形","Latihan 2 · Segitiga"],
+    "lv2d": ["差异中等，需要仔细比较","Perbedaan sedang, perlu teliti"],
+    "lv3": ["练习三 · 星星","Latihan 3 · Bintang"],
+    "lv3d": ["差异细微，适合进阶","Perbedaan halus, untuk lanjutan"],
+    "p1_title": ["练习一 · 圆形","Latihan 1 · Lingkaran"],
+    "p2_title": ["练习二 · 三角形","Latihan 2 · Segitiga"],
+    "p3_title": ["练习三 · 星星","Latihan 3 · Bintang"],
+    "hint1": ["剪下 6 个圆，按从小到大贴进下面的框里。","Potong 6 lingkaran, tempel dari kecil ke besar pada kotak di bawah."],
+    "hint2": ["剪下 6 个三角形，按从小到大贴进下面的框里。","Potong 6 segitiga, tempel dari kecil ke besar pada kotak di bawah."],
+    "hint3": ["剪下 6 个星星，按从小到大贴进下面的框里。","Potong 6 bintang, tempel dari kecil ke besar pada kotak di bawah."],
+    "cut": ["剪下","Potong"],
+    "paste": ["按从小到大排列并粘贴","Urutkan dari kecil ke besar lalu tempel"],
+    "paste_tip": ["贴错不好撕：先用胶带轻轻固定一端，确认顺序无误后再粘牢。","Salah tempel sulit dilepas: rekatkan dulu dengan selotip, lalu lem setelah urutan benar."],
+    "small": ["小","kecil"],
+    "big": ["大","besar"],
+    "check_h": ["贴好后自己检查","Periksa sendiri"],
+    "c1": ["剪得整齐，没有毛边","Potongan rapi"],
+    "c2": ["六个图形是从小到大","Enam bentuk urut kecil ke besar"],
+    "c3": ["都贴在正确的编号框里","Ditempel di kotak yang benar"],
+    "ans_title": ["参考答案","Kunci Jawaban"],
+    "ans_lead": ["每组从 1 号到 6 号尺寸依次递增；图形下方标注实际宽度，便于教师核对。","Setiap latihan berurutan dari nomor 1 ke 6 dengan ukuran makin besar; angka di bawah adalah lebar sebenarnya."],
+    "ans1": ["练习一 · 圆形","Latihan 1 · Lingkaran"],
+    "ans2": ["练习二 · 三角形","Latihan 2 · Segitiga"],
+    "ans3": ["练习三 · 星星","Latihan 3 · Bintang"],
+    "teach_h": ["给老师 / 家长的话","Untuk guru / orang tua"],
+    "teach_p": ["如果孩子卡住，先只给 3 个图形，把图形靠同一条边对齐再比较；也可以让小图形叠在大图形上比。答错时不必急着纠正，让他自己发现顺序问题更有价值。","Jika anak kesulitan, berikan 3 bentuk dulu dan sejajarkan pada satu sisi; anak juga bisa menumpuk bentuk kecil di atas yang besar. Tidak perlu buru-buru mengoreksi."],
+    "foot_l": ["按大小排序 · 剪贴练习","Urutkan Ukuran · Latihan Potong & Tempel"]
+};
+function setLang(l){
+  document.documentElement.lang = (l === 'zh' ? 'zh-CN' : 'id');
+  document.querySelectorAll('[data-i18n]').forEach(function(el){
+    var pair = D[el.getAttribute('data-i18n')];
+    if(pair) el.textContent = pair[l === 'zh' ? 0 : 1];
+  });
+  document.querySelectorAll('.langs button').forEach(function(b){
+    b.classList.toggle('on', b.getAttribute('data-lang') === l);
+  });
+}
+document.querySelectorAll('.langs button').forEach(function(b){
+  b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang')); });
+});
+</script>
+</body>
+</html>
