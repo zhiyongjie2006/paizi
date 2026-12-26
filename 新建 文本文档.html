@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>按大小排序 · 互动练习</title>
+<style>
+  /* ========== 基础 ========== */
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:#EEF3F6;color:#2F4858;margin:0;
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC","Segoe UI",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:30px 20px 64px}
+
+  /* ========== 头部 ========== */
+  .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap}
+  .kicker{font-size:11px;letter-spacing:.28em;color:#93A8B5}
+  h1{font-size:34px;line-height:1.15;margin:6px 0 10px;letter-spacing:.01em}
+  .sub{font-size:14px;line-height:1.75;color:#5A7382;margin:0;max-width:520px}
+  .hud{display:flex;gap:10px}
+  .hud-item{background:#fff;border:1px solid #DCE6EC;border-radius:12px;padding:9px 16px;text-align:center;min-width:84px}
+  .hud-item span{display:block;font-size:11px;color:#93A8B5;letter-spacing:.12em;margin-bottom:2px}
+  .hud-item b{font-size:15px;font-weight:600}
+
+  /* ========== 关卡切换 ========== */
+  .tabs{display:flex;gap:8px;margin:24px 0 14px;flex-wrap:wrap}
+  .tab{
+    font:inherit;font-size:13px;color:#5A7382;background:#fff;cursor:pointer;
+    border:1px solid #D6E1E8;border-radius:999px;padding:8px 17px;transition:.15s;
+  }
+  .tab:hover{border-color:#B7C9D4}
+  .tab.on{background:#2F4858;border-color:#2F4858;color:#fff;font-weight:600}
+  .tab.done::after{content:" ✓";color:#4CAF7D}
+
+  /* ========== 排序区（1-6 号框） ========== */
+  .board{background:#fff;border:1px solid #E2EBF0;border-radius:18px;padding:20px}
+  .slots{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+  .slot{
+    position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+    background:#FBFDFE;border:1.5px dashed #C9D6DF;border-radius:14px;padding:0;
+    font:inherit;transition:border-color .15s,box-shadow .15s,background .15s;
+  }
+  .slot .no{position:absolute;top:7px;left:0;right:0;text-align:center;font-size:11px;color:#A9BCC8;letter-spacing:.06em}
+  .slot.filled{border-style:solid;border-color:#DCE6EC;background:#fff;cursor:pointer}
+  .slot.filled:hover{border-color:#F2A65A;background:#FFFDF9}
+  .slot.filled:focus-visible{outline:3px solid #9FC4D8;outline-offset:2px}
+  .slot.ok{border-color:#4CAF7D;box-shadow:0 0 0 3px rgba(76,175,125,.16)}
+  .slot.bad{border-color:#E4572E;box-shadow:0 0 0 3px rgba(228,87,46,.14);animation:shake .34s ease}
+  @keyframes shake{20%{transform:translateX(-5px)}60%{transform:translateX(5px)}100%{transform:translateX(0)}}
+  .slot svg,.chip svg{max-width:100%;height:auto;pointer-events:none}
+
+  /* 小 → 大 轴 */
+  .axis{display:flex;align-items:center;gap:10px;margin-top:12px;padding:0 2px}
+  .axis b{font-size:12px;color:#8FA3B0;font-weight:600;letter-spacing:.1em;white-space:nowrap}
+  .axis i{flex:1;height:0;border-top:1.5px solid #E2EBF0;position:relative}
+  .axis i::after{content:"";position:absolute;right:-1px;top:-4.5px;border-left:7px solid #E2EBF0;border-top:3.5px solid transparent;border-bottom:3.5px solid transparent}
+
+  /* ========== 待排序区 ========== */
+  .traywrap{margin-top:16px;background:#fff;border:1px solid #E2EBF0;border-radius:18px;padding:14px 20px 20px}
+  .trayTitle{font-size:11.5px;letter-spacing:.14em;color:#93A8B5;margin-bottom:12px}
+  .trayTitle em{font-style:normal;color:#5A7382;font-weight:600}
+  .tray{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;min-height:104px;align-items:end}
+  .chip{
+    aspect-ratio:1;display:flex;align-items:center;justify-content:center;padding:0;
+    font:inherit;background:#F8FBFC;border:1px solid #E2EBF0;border-radius:14px;cursor:pointer;
+    transition:transform .15s,box-shadow .15s,border-color .15s;
+  }
+  .chip:hover{transform:translateY(-3px);border-color:#F2A65A;box-shadow:0 8px 18px rgba(47,72,88,.12)}
+  .chip:active{transform:translateY(0)}
+  .chip:focus-visible{outline:3px solid #9FC4D8;outline-offset:2px}
+  .empty{grid-column:1/-1;text-align:center;font-size:13px;color:#A9BCC8;padding:14px 0}
+  .tray.blank{min-height:0}
+
+  /* ========== 按钮与反馈 ========== */
+  .actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;align-items:center}
+  .btn{
+    font:inherit;font-size:14px;cursor:pointer;border-radius:11px;padding:12px 22px;
+    border:1px solid #D6E1E8;background:#fff;color:#3A5566;transition:.15s;
+  }
+  .btn:hover{border-color:#B7C9D4}
+  .btn.primary{background:#2F4858;border-color:#2F4858;color:#fff;font-weight:600}
+  .btn.primary:hover{background:#253B49}
+  .btn.primary:disabled{opacity:.4;cursor:not-allowed;background:#2F4858}
+  .btn.ghost{border-style:dashed;color:#5A7382}
+  .feedback{
+    margin-top:16px;padding:15px 17px;border-radius:13px;font-size:14px;line-height:1.7;
+    background:#F4F8FA;border:1px solid #E2EBF0;color:#5A7382;transition:.2s;
+  }
+  .feedback b{font-weight:700}
+  .feedback.ok{background:#E9F7F0;border-color:#A8DCC0;color:#1F6B49}
+  .feedback.bad{background:#FCEBE4;border-color:#F0C3B2;color:#A63A22}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* ========== 小屏 ========== */
+  @media (max-width:640px){
+    .wrap{padding:20px 14px 48px}
+    h1{font-size:26px}
+    .slots,.tray{grid-template-columns:repeat(3,1fr);gap:8px}
+    .board,.traywrap{padding:14px;border-radius:14px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <div>
+      <div class="kicker">互动练习 · INTERACTIVE</div>
+      <h1>按大小排序</h1>
+      <p class="sub">点击图形，把它放进 1–6 号框里：<b>1 号最小，6 号最大</b>。放错了再点一下框里的图形，就能拿回下面重放。</p>
+    </div>
+    <div class="hud">
+      <div class="hud-item"><span>关卡</span><b id="lvName">1 · 圆形</b></div>
+      <div class="hud-item"><span>检查次数</span><b id="tryCount">0</b></div>
+    </div>
+  </header>
+
+  <div class="tabs" id="tabs" role="tablist" aria-label="选择关卡"></div>
+
+  <!-- 排序区 -->
+  <section class="board">
+    <div class="slots" id="slots"></div>
+    <div class="axis"><b>小</b><i></i><b>大</b></div>
+  </section>
+
+  <!-- 待排序区 -->
+  <section class="traywrap">
+    <div class="trayTitle">待排序图形 · 还剩 <em id="trayCount">6</em> 个</div>
+    <div class="tray" id="tray"></div>
+  </section>
+
+  <div class="actions">
+    <button class="btn primary" id="btnCheck" type="button">检查答案</button>
+    <button class="btn" id="btnReset" type="button">重来一次</button>
+    <button class="btn ghost" id="btnNext" type="button" hidden>下一关 →</button>
+  </div>
+
+  <div class="feedback" id="feedback" role="status" aria-live="polite">
+    把 6 个图形一个个点进上面的框里，全部放好后点“检查答案”。
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   1. 关卡数据：改这里就能改题目
+   sizes 单位是毫米，也是程序判定的唯一依据（升序即正确答案）
+   ========================================================= */
+const LEVELS = [
+  { name: '圆形',   kind: 'circle',   sizes: [24, 8.5, 45, 12, 33, 17] },        // 难度 1：差异明显
+  { name: '三角形', kind: 'triangle', sizes: [29, 11, 23, 37, 14, 18] },          // 难度 2：差异中等
+  { name: '星星',   kind: 'star',     sizes: [18.8, 13, 24, 16.6, 21.2, 14.7] }   // 难度 3：差异细微
+];
+
+const BOX_MAX = 88;   // 最大图形的显示边长（px）
+const SLOT_N  = 6;    // 每关图形数量
+
+/* =========================================================
+   2. 图形绘制（内联 SVG，矢量，任何缩放下都清晰）
+   ========================================================= */
+function starPoints(cx = 50, cy = 53, ro = 47, ri = 19) {
+  const pts = [];
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5;
+    const r = i % 2 === 0 ? ro : ri;
+    pts.push((cx + r * Math.cos(a)).toFixed(2) + ',' + (cy + r * Math.sin(a)).toFixed(2));
+  }
+  return pts.join(' ');
+}
+
+function shapeSvg(kind, px) {
+  let inner = '';
+  if (kind === 'circle') {
+    inner = '<circle cx="50" cy="50" r="45.5" fill="#F2A65A" stroke="#B9762F" stroke-width="3.4"/>';
+  } else if (kind === 'triangle') {
+    inner = '<polygon points="50,6 93,92 7,92" fill="#6FA8DC" stroke="#3D6B95" stroke-width="3.4" stroke-linejoin="round"/>';
+  } else {
+    inner = '<polygon points="' + starPoints() + '" fill="#F4C542" stroke="#B8931A" stroke-width="3.4" stroke-linejoin="round"/>';
+  }
+  return '<svg width="' + px + '" height="' + px + '" viewBox="0 0 100 100" aria-hidden="true">' + inner + '</svg>';
+}
+
+/* 真实比例换算：同一关内所有图形共用同一个系数，
+   所以显示出来的大小关系和真实尺寸完全一致，不会因为归一化而失真。 */
+function pxOf(size, lv) {
+  return +(size * (BOX_MAX / Math.max.apply(null, lv.sizes))).toFixed(1);
+}
+
+/* =========================================================
+   3. 状态
+   ========================================================= */
+const els = {
+  tabs: document.getElementById('tabs'),
+  slots: document.getElementById('slots'),
+  tray: document.getElementById('tray'),
+  trayCount: document.getElementById('trayCount'),
+  lvName: document.getElementById('lvName'),
+  tryCount: document.getElementById('tryCount'),
+  feedback: document.getElementById('feedback'),
+  btnCheck: document.getElementById('btnCheck'),
+  btnReset: document.getElementById('btnReset'),
+  btnNext: document.getElementById('btnNext')
+};
+
+let st = null;            // 当前状态
+let unlocked = 1;         // 已通关到第几关（用于 tab 打勾）
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function initLevel(idx) {
+  const lv = LEVELS[idx];
+  // 生成 6 个图形（每个都带唯一 id 和真实尺寸）
+  let items = lv.sizes.map((s, i) => ({ id: (idx + 1) + '-' + i, size: s }));
+  let tries = 0;
+  // 打乱；如果凑巧已经是升序（等于把答案直接摆好），再打乱一次
+  do {
+    items = shuffle(items);
+    tries++;
+  } while (isAscending(items) && tries < 20);
+
+  st = {
+    lv: idx,
+    tray: items,
+    slots: new Array(SLOT_N).fill(null),
+    checks: 0,
+    solved: false,
+    checked: false,
+    wrong: []
+  };
+  say('把 6 个图形一个个点进上面的框里，全部放好后点“检查答案”。', '');
+  render();
+}
+
+function isAscending(items) {
+  for (let i = 1; i < items.length; i++) if (items[i - 1].size > items[i].size) return false;
+  return true;
+}
+
+/* =========================================================
+   4. 渲染
+   ========================================================= */
+function render() {
+  const lv = LEVELS[st.lv];
+  els.lvName.textContent = (st.lv + 1) + ' · ' + lv.name;
+  els.tryCount.textContent = st.checks;
+  els.trayCount.textContent = st.tray.length;
+
+  /* 关卡按钮 */
+  els.tabs.innerHTML = LEVELS.map(function (l, i) {
+    const done = i < unlocked - 1 || (i === st.lv && st.solved);
+    return '<button type="button" class="tab' + (i === st.lv ? ' on' : '') + (done ? ' done' : '') +
+           '" data-lv="' + i + '" role="tab" aria-selected="' + (i === st.lv) + '">' +
+           (i + 1) + ' · ' + l.name + '</button>';
+  }).join('');
+
+  /* 1–6 号框 */
+  els.slots.innerHTML = st.slots.map(function (it, i) {
+    let cls = 'slot';
+    if (it) cls += ' filled';
+    if (st.checked && it) {
+      // 错位标红、对位标绿，只对已填的框判定
+      cls += st.wrong.indexOf(i) > -1 ? ' bad' : ' ok';
+    }
+    const inner = it ? shapeSvg(lv.kind, pxOf(it.size, lv)) : '';
+    return '<button type="button" class="' + cls + '" data-slot="' + i + '"' +
+           ' aria-label="第 ' + (i + 1) + ' 位' + (it ? '，已放入' : '，空') + '">' +
+           '<span class="no">' + (i + 1) + '</span>' + inner + '</button>';
+  }).join('');
+
+  /* 待排序区 */
+  els.tray.className = 'tray' + (st.tray.length ? '' : ' blank');
+  els.tray.innerHTML = st.tray.length
+    ? st.tray.map(function (it) {
+        return '<button type="button" class="chip" data-id="' + it.id + '" aria-label="待排序图形">' +
+               shapeSvg(lv.kind, pxOf(it.size, lv)) + '</button>';
+      }).join('')
+    : '<div class="empty">都放进去了，点下面的“检查答案”。</div>';
+
+  /* 按钮状态 */
+  const full = st.tray.length === 0;
+  els.btnCheck.disabled = st.solved || !full;
+  els.btnNext.hidden = !st.solved;
+  els.btnNext.textContent = st.lv === LEVELS.length - 1 ? '全部完成' : '下一关 →';
+}
+
+function say(html, cls) {
+  els.feedback.className = 'feedback' + (cls ? ' ' + cls : '');
+  els.feedback.innerHTML = html;
+}
+
+/* =========================================================
+   5. 交互
+   ========================================================= */
+function place(id) {                       // 从待排序区放进下一个空位
+  if (st.solved) return;
+  const idx = st.tray.findIndex(function (x) { return x.id === id; });
+  if (idx < 0) return;
+  const empty = st.slots.indexOf(null);
+  if (empty < 0) return;
+  st.slots[empty] = st.tray.splice(idx, 1)[0];
+  afterMove();
+}
+
+function takeBack(i) {                     // 从框里拿回待排序区
+  if (st.solved || !st.slots[i]) return;
+  st.tray.push(st.slots[i]);
+  st.slots[i] = null;
+  afterMove();
+}
+
+function afterMove() {
+  // 一改动就清掉上一轮的判定结果，避免旧的绿/红标记误导
+  st.checked = false;
+  st.wrong = [];
+  say(st.tray.length
+      ? '还剩 ' + st.tray.length + ' 个图形。比一比大小，再往后面的框里放。'
+      : '6 个都放好了，点“检查答案”看看对不对。', '');
+  render();
+}
+
+function check() {
+  if (st.solved) return;
+  const missing = st.slots.filter(function (x) { return !x; }).length;
+  if (missing > 0) {
+    say('还有 <b>' + missing + '</b> 个空位没放呢，先把 6 个图形都放进去。', '');
+    return;
+  }
+
+  const lv = LEVELS[st.lv];
+  const sorted = lv.sizes.slice().sort(function (a, b) { return a - b; });  // 正确答案
+  st.wrong = [];
+  st.slots.forEach(function (it, i) {
+    if (it.size !== sorted[i]) st.wrong.push(i);
+  });
+  st.checked = true;
+  st.checks++;
+
+  if (st.wrong.length === 0) {
+    st.solved = true;
+    unlocked = Math.max(unlocked, st.lv + 2);
+    const range = sorted[0] + ' – ' + sorted[sorted.length - 1] + '（毫米）';
+    say('<b>全部正确！</b>这一关你检查了 ' + st.checks + ' 次。' +
+        '6 个' + lv.name + '从 ' + range + '依次排开，从小到大完全没错位。' +
+        (st.lv < LEVELS.length - 1 ? ' 点“下一关”继续。' : ' 三关都通过了，厉害。'), 'ok');
+  } else {
+    const right = SLOT_N - st.wrong.length;
+    const pos = st.wrong.map(function (i) { return i + 1; }).join('、');
+    say('<b>还不对。</b>对了 ' + right + ' 个，错了 ' + st.wrong.length + ' 个。' +
+        '红色框是位置放错的：第 ' + pos + ' 号。' +
+        '把红框里的图形点回来，重新比一比大小再放。', 'bad');
+  }
+  render();
+}
+
+function reset() { initLevel(st.lv); }
+
+function nextLevel() {
+  if (st.lv < LEVELS.length - 1) initLevel(st.lv + 1);
+  else initLevel(0);          // 最后一关点“全部完成”则从第一关重新开始
+}
+
+/* 事件委托：一次绑定，覆盖所有动态生成的按钮 */
+els.tray.addEventListener('click', function (e) {
+  const chip = e.target.closest('.chip');
+  if (chip) place(chip.dataset.id);
+});
+
+els.slots.addEventListener('click', function (e) {
+  const slot = e.target.closest('.slot');
+  if (slot) takeBack(+slot.dataset.slot);
+});
+
+els.tabs.addEventListener('click', function (e) {
+  const tab = e.target.closest('.tab');
+  if (tab) initLevel(+tab.dataset.lv);
+});
+
+els.btnCheck.addEventListener('click', check);
+els.btnReset.addEventListener('click', reset);
+els.btnNext.addEventListener('click', nextLevel);
+
+/* 启动 */
+initLevel(0);
+
+/* 方便二次开发 / 自动化测试：控制台执行 GAME.place('1-3') 之类 */
+window.GAME = {
+  get state() { return st; },
+  levels: LEVELS,
+  place: place,
+  takeBack: takeBack,
+  check: check,
+  reset: reset,
+  nextLevel: nextLevel,
+  setLevel: initLevel
+};
+</script>
+</body>
+</html>
